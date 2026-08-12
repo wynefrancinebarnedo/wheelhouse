@@ -199,14 +199,65 @@
   @media (max-width:560px){.quote-fields{grid-template-columns:1fr;}}
   .booking-footer-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;}
   .booking-footer p{font-size:12.5px;color:var(--muted);max-width:400px;}
-  .quote-btn-group{display:flex;gap:10px;flex-wrap:wrap;}
+  .quote-btn-group{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .pay-badge{
+    margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+    display:flex;align-items:center;gap:6px;
+  }
+
+  /* ---------- Pay modal ---------- */
+  .pay-modal-overlay{
+    position:fixed;inset:0;background:rgba(43,38,34,0.55);
+    display:none;align-items:center;justify-content:center;z-index:200;padding:20px;
+  }
+  .pay-modal-overlay.open{display:flex;}
+  .pay-modal{
+    background:var(--slip);border-radius:14px;max-width:400px;width:100%;
+    padding:32px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    animation:payModalIn .25s ease;
+  }
+  @keyframes payModalIn{from{opacity:0;transform:translateY(10px) scale(0.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+  .pay-modal-close{
+    position:absolute;top:16px;right:16px;background:none;border:none;font-size:22px;color:var(--muted);
+    width:28px;height:28px;line-height:1;
+  }
+  .pay-modal-brand{
+    display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:600;font-size:16px;
+    color:var(--charcoal);margin-bottom:22px;
+  }
+  .pay-modal-summary{
+    background:var(--stone);border-radius:8px;padding:14px 16px;margin-bottom:20px;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted);line-height:1.9;
+  }
+  .pay-modal-summary strong{display:block;color:var(--charcoal);font-family:'Inter',sans-serif;font-size:14px;margin-bottom:4px;}
+  .pay-field{margin-bottom:14px;}
+  .pay-field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .pay-field input{
+    width:100%;padding:11px 13px;border:1.5px solid var(--stone-dim);border-radius:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:13.5px;background:var(--slip);color:var(--charcoal);
+  }
+  .pay-field input:focus{border-color:var(--clay);outline:none;}
+  .pay-field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .pay-submit{width:100%;justify-content:center;margin-top:6px;font-size:15px;padding:14px;}
+  .pay-modal-demo-note{
+    margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.5;
+  }
+  .pay-success-icon{
+    width:52px;height:52px;border-radius:50%;background:var(--sage);color:var(--slip);
+    display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 18px;
+  }
+  #payModalSuccess{text-align:center;}
+  #payModalSuccess h3{font-size:20px;color:var(--charcoal);margin-bottom:8px;}
+  #payModalSuccess p{font-size:13.5px;color:var(--muted);line-height:1.6;}
 
   /* ---------- Workshop types grid ---------- */
   .wtype-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--stone-dim);border:1px solid var(--stone-dim);border-radius:10px;overflow:hidden;}
-  .wtype-item{background:var(--slip);padding:28px 24px;}
-  .wtype-icon{width:34px;height:34px;margin-bottom:18px;color:var(--clay);}
-  .wtype-item h3{font-size:16.5px;margin-bottom:8px;color:var(--charcoal);}
-  .wtype-item p{font-size:12.5px;color:var(--muted);}
+  .wtype-item{background:var(--slip);padding:0 0 24px;}
+  .wtype-photo{width:100%;aspect-ratio:4/3;overflow:hidden;margin-bottom:18px;background:var(--stone-dim);}
+  .wtype-photo img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease;}
+  .wtype-item:hover .wtype-photo img{transform:scale(1.05);}
+  .wtype-item h3{font-size:16.5px;margin-bottom:8px;color:var(--charcoal);padding:0 24px;}
+  .wtype-item p{font-size:12.5px;color:var(--muted);padding:0 24px;}
   @media (max-width:900px){.wtype-grid{grid-template-columns:1fr 1fr;}}
   @media (max-width:560px){.wtype-grid{grid-template-columns:1fr;}}
 
@@ -314,12 +365,17 @@
             </div>
           </div>
           <div class="booking-footer-row">
-            <p>This reserves your spot. A confirmation summary is generated below.</p>
+            <p>Secure your slot now — pay online or download a copy for your records.</p>
             <div class="quote-btn-group">
-              <a class="btn btn-outline" href="#" id="quoteBtnPdf">Download PDF</a>
-              <a class="btn btn-primary" href="#" id="quoteBtn">Confirm & Download</a>
+              <a class="btn btn-outline" href="#" id="quoteBtnPdf">PDF</a>
+              <a class="btn btn-outline" href="#" id="quoteBtn">Excel</a>
+              <button class="btn btn-primary" id="payBtn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                Pay &amp; Reserve — <span id="payBtnAmount">$0</span>
+              </button>
             </div>
           </div>
+          <div class="pay-badge">🔒 Payments secured by Stripe · demo mode, no real charge</div>
         </div>
       </div>
     </div>
@@ -335,22 +391,22 @@
     </div>
     <div class="wtype-grid">
       <div class="wtype-item">
-        <svg class="wtype-icon" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="13" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17" r="4" stroke="currentColor" stroke-width="1.6"/></svg>
+        <div class="wtype-photo"><img src="https://images.unsplash.com/photo-1753164725860-ffcd260b7b32?fm=jpg&q=70&w=500&auto=format&fit=crop" alt="Hands shaping clay on a pottery wheel"></div>
         <h3>Wheel Throwing</h3>
         <p>Center, pull, and shape your own piece on the wheel — beginner friendly.</p>
       </div>
       <div class="wtype-item">
-        <svg class="wtype-icon" viewBox="0 0 34 34" fill="none"><path d="M8 26 C8 26 7 12 11 9 C14 6 20 6 23 9 C27 12 26 26 26 26" stroke="currentColor" stroke-width="1.6"/></svg>
+        <div class="wtype-photo"><img src="https://images.unsplash.com/photo-1422246358533-95dcd3d48961?fm=jpg&q=70&w=500&auto=format&fit=crop" alt="Clay-stained hands shaping a piece by hand"></div>
         <h3>Hand-Building</h3>
         <p>Coil, slab, and pinch techniques — no wheel needed, great for all ages.</p>
       </div>
       <div class="wtype-item">
-        <svg class="wtype-icon" viewBox="0 0 34 34" fill="none"><rect x="8" y="8" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 20 L14 14 L18 18 L26 10" stroke="currentColor" stroke-width="1.6"/></svg>
+        <div class="wtype-photo"><img src="https://images.unsplash.com/photo-1611013621103-91e10668a120?fm=jpg&q=70&w=500&auto=format&fit=crop" alt="A finished glazed clay pot"></div>
         <h3>Glazing &amp; Firing</h3>
         <p>Bring a bisque piece and finish it with glaze, ready for the kiln.</p>
       </div>
       <div class="wtype-item">
-        <svg class="wtype-icon" viewBox="0 0 34 34" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><circle cx="22" cy="22" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M15 15 L19 19" stroke="currentColor" stroke-width="1.6"/></svg>
+        <div class="wtype-photo"><img src="https://images.unsplash.com/photo-1637548580984-10c48d61b168?fm=jpg&q=70&w=500&auto=format&fit=crop" alt="An adult helping a child learn to throw on the pottery wheel"></div>
         <h3>Kids' Class</h3>
         <p>A slower-paced hand-building session, sized for smaller hands.</p>
       </div>
@@ -364,6 +420,42 @@
     <span>BOOKING TOOL v1.0</span>
   </div>
 </footer>
+
+<div class="pay-modal-overlay" id="payModalOverlay">
+  <div class="pay-modal">
+    <button class="pay-modal-close" id="payModalClose" aria-label="Close">×</button>
+    <div class="pay-modal-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      Secure Checkout
+    </div>
+
+    <div id="payModalForm">
+      <div class="pay-modal-summary" id="payModalSummary"></div>
+      <div class="pay-field">
+        <label>Card Number</label>
+        <input type="text" placeholder="4242 4242 4242 4242" maxlength="19" id="fakeCardNumber">
+      </div>
+      <div class="pay-field-row">
+        <div class="pay-field">
+          <label>Expiry</label>
+          <input type="text" placeholder="MM / YY" maxlength="7">
+        </div>
+        <div class="pay-field">
+          <label>CVC</label>
+          <input type="text" placeholder="123" maxlength="4">
+        </div>
+      </div>
+      <button class="btn btn-primary pay-submit" id="payModalSubmit" type="button">Pay <span id="payModalSubmitAmount">$0</span></button>
+      <div class="pay-modal-demo-note">This is a demo checkout for portfolio purposes — no real card network is contacted and no charge occurs.</div>
+    </div>
+
+    <div id="payModalSuccess" style="display:none;">
+      <div class="pay-success-icon">✓</div>
+      <h3>Booking Confirmed</h3>
+      <p id="payModalSuccessText"></p>
+    </div>
+  </div>
+</div>
 
 <script>
   // nav toggle
@@ -509,6 +601,8 @@
     };
   }
 
+  const payBtnAmount = document.getElementById('payBtnAmount');
+
   function calc(){
     const est = buildEstimate();
     participantsVal.textContent = est.meta.participants;
@@ -522,6 +616,7 @@
     });
     resultList.innerHTML = html;
     totalAmount.innerHTML = fmt(est.total) + ' <small>due</small>';
+    payBtnAmount.textContent = fmt(est.total);
 
     bookingSummary.innerHTML = est.meta.slot
       ? `<strong>Selected:</strong> ${est.meta.day}, ${est.meta.slot} — ${est.meta.workshop}`
@@ -642,6 +737,58 @@
     doc.text('This confirms your reserved slot. Please arrive 10 minutes early.', 14, finalY + 10, { maxWidth: 180 });
 
     doc.save(`Wheelhouse_Booking_${safeFileName(q.clientName)}.pdf`);
+  });
+
+  // ---- Pay & Reserve modal (demo checkout — no real payment) ----
+  const payModalOverlay = document.getElementById('payModalOverlay');
+  const payModalForm = document.getElementById('payModalForm');
+  const payModalSuccess = document.getElementById('payModalSuccess');
+  const payModalSummary = document.getElementById('payModalSummary');
+  const payModalSubmitAmount = document.getElementById('payModalSubmitAmount');
+  const payModalSuccessText = document.getElementById('payModalSuccessText');
+  const fakeCardNumber = document.getElementById('fakeCardNumber');
+
+  document.getElementById('payBtn').addEventListener('click', () => {
+    const est = buildEstimate();
+    const q = getQuoteMeta();
+
+    payModalForm.style.display = 'block';
+    payModalSuccess.style.display = 'none';
+    payModalSubmitAmount.textContent = fmt(est.total);
+    payModalSummary.innerHTML = `
+      <strong>${est.meta.workshop}</strong>
+      ${est.meta.slot ? `${est.meta.day}, ${est.meta.slot}` : 'No time slot selected yet'}<br>
+      ${est.meta.participants} participant${est.meta.participants > 1 ? 's' : ''} · ${est.meta.materials ? 'materials included' : 'bring your own materials'}<br>
+      Total: ${fmt(est.total)}
+    `;
+    payModalOverlay.classList.add('open');
+  });
+
+  function closePayModal(){
+    payModalOverlay.classList.remove('open');
+  }
+  document.getElementById('payModalClose').addEventListener('click', closePayModal);
+  payModalOverlay.addEventListener('click', (e) => {
+    if (e.target === payModalOverlay) closePayModal();
+  });
+
+  // Cosmetic card number formatting (demo only — never sent anywhere)
+  fakeCardNumber.addEventListener('input', () => {
+    let digits = fakeCardNumber.value.replace(/\D/g, '').slice(0, 16);
+    fakeCardNumber.value = digits.replace(/(.{4})/g, '$1 ').trim();
+  });
+
+  document.getElementById('payModalSubmit').addEventListener('click', () => {
+    const est = buildEstimate();
+    const q = getQuoteMeta();
+
+    payModalForm.style.display = 'none';
+    payModalSuccess.style.display = 'block';
+    payModalSuccessText.innerHTML = `
+      A confirmation for <strong>${fmt(est.total)}</strong> has been "charged" (demo only — no real payment was processed).
+      This is where a real integration would email ${q.companyName !== '—' ? q.companyName : 'the customer'} a receipt automatically.
+    `;
+    setTimeout(closePayModal, 3200);
   });
 </script>
 
